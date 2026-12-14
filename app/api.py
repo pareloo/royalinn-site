@@ -366,6 +366,13 @@ def init():
         if not con.execute("SELECT 1 FROM settings WHERE k='offer_ends_2712'").fetchone():
             con.execute("UPDATE offers SET date_to='2026-12-27' WHERE title_en='Limited-time offer' AND date_to='2026-12-31'")
             con.execute("INSERT INTO settings(k,v) VALUES('offer_ends_2712','1')")
+        # room texts typed in the panel were published with broken punctuation (site audit, 14 Dec 2026): fix only those fragments, once
+        if not con.execute("SELECT 1 FROM settings WHERE k='fix_roominfo_1412'").fetchone():
+            for col, old, new in (('en', '. with, side sea view .', ' and a side sea view.'), ('en', ', and a balcony.with , side sea view.', ', and a balcony with a side sea view.'),
+                                  ('en', 'Our largest suite : ', 'Our largest suite: '), ('en', 'direct sea view .', 'direct sea view.'),
+                                  ('ar', 'مع شرفة. باطلالة بحرية جانبية.', 'مع شرفة وإطلالة بحرية جانبية.')):
+                con.execute(f'UPDATE room_info SET {col}=REPLACE({col}, ?, ?) WHERE instr({col}, ?) > 0', (old, new, old))
+            con.execute("INSERT INTO settings(k,v) VALUES('fix_roominfo_1412','1')")
         for k, (a, b) in DEFAULT_PRICES.items():
             con.execute('INSERT OR IGNORE INTO prices(room,price,price2) VALUES(?,?,?)', (k, a, b))
     path = os.path.join(DATA, 'secret.key')
@@ -2419,8 +2426,51 @@ class H(BaseHTTPRequestHandler):
         return self.send(404, {'ok': False})
 
 
+# ---------------------------------------------------------------- IndexNow (Bing, Yandex and other engines that share it)
+SITE_DIR = os.environ.get('SITE_DIR', '/usr/share/nginx/html')
+INDEXNOW_KEY = '4d429844c394978f2021eddba0f426d3'      # served at /<key>.txt
+
+
+def indexnow_ping():
+    """After each deploy, send the URLs whose <lastmod> is newer than the last successful ping. Runs once at start-up."""
+    if os.environ.get('INDEXNOW', '1') == '0':
+        return
+    time.sleep(20)                                      # let nginx come up first
+    try:
+        with open(os.path.join(SITE_DIR, 'sitemap.xml'), encoding='utf-8') as f:
+            sm = f.read()
+        with open(os.path.join(SITE_DIR, INDEXNOW_KEY + '.txt'), encoding='utf-8') as f:
+            if f.read().strip() != INDEXNOW_KEY:
+                return
+    except OSError:
+        return
+    pairs = re.findall(r'<loc>([^<]+)</loc>\s*<lastmod>([^<]+)</lastmod>', sm)
+    with db() as con:
+        r = con.execute("SELECT v FROM settings WHERE k='indexnow_last'").fetchone()
+    last = r['v'] if r else ''
+    urls = [u for u, m in pairs if m > last]
+    if not urls:
+        return
+    import urllib.request
+    body = json.dumps({'host': 'royalinntartus.com', 'key': INDEXNOW_KEY, 'keyLocation': 'https://royalinntartus.com/%s.txt' % INDEXNOW_KEY,
+                       'urlList': urls[:10000]}).encode()
+    req = urllib.request.Request('https://api.indexnow.org/indexnow', data=body, headers={'Content-Type': 'application/json; charset=utf-8'})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            ok = resp.status in (200, 202)
+    except Exception as e:                              # network down or rejected: try again at the next start
+        print('indexnow: %s' % str(e)[:120], flush=True)
+        return
+    if ok:
+        newest = max(m for _u, m in pairs)
+        with LOCK, db() as con:
+            con.execute("INSERT INTO settings(k,v) VALUES('indexnow_last',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", (newest,))
+        print('indexnow: %d urls sent' % len(urls), flush=True)
+
+
 if __name__ == '__main__':
     init()
+    threading.Thread(target=indexnow_ping, daemon=True).start()
     threading.Thread(target=reminder_loop, daemon=True).start()
     print(f'booking api on {HOST}:{PORT}, data in {DATA}', flush=True)
     ThreadingHTTPServer((HOST, PORT), H).serve_forever()
