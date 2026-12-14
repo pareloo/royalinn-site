@@ -1002,4 +1002,28 @@
     <xhtml:link rel="alternate" hreflang="it" href="https://royalinntartus.com/it/safita-krak-des-chevaliers-day-trip"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://royalinntartus.com/ar/safita-krak-des-chevaliers-day-trip"/>
   </url>
+  <url>
+    <loc>https://royalinntartus.com/ar/margat-castle-baniyas</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://royalinntartus.com/ar/margat-castle-baniyas"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://royalinntartus.com/en/margat-castle-baniyas"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://royalinntartus.com/tr/margat-castle-baniyas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://royalinntartus.com/ar/margat-castle-baniyas"/>
+  </url>
+  <url>
+    <loc>https://royalinntartus.com/en/margat-castle-baniyas</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://royalinntartus.com/ar/margat-castle-baniyas"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://royalinntartus.com/en/margat-castle-baniyas"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://royalinntartus.com/tr/margat-castle-baniyas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://royalinntartus.com/ar/margat-castle-baniyas"/>
+  </url>
+  <url>
+    <loc>https://royalinntartus.com/tr/margat-castle-baniyas</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://royalinntartus.com/ar/margat-castle-baniyas"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://royalinntartus.com/en/margat-castle-baniyas"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://royalinntartus.com/tr/margat-castle-baniyas"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://royalinntartus.com/ar/margat-castle-baniyas"/>
+  </url>
 </urlset>
