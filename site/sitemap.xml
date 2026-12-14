@@ -745,8 +745,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://royalinntartus.com/ar/syria-hotels"/>
   </url>
   <url>
+    <loc>https://royalinntartus.com/ar/syria-travel-guide</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://royalinntartus.com/ar/syria-travel-guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://royalinntartus.com/en/syria-travel-guide"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://royalinntartus.com/tr/syria-travel-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://royalinntartus.com/ar/syria-travel-guide"/>
+  </url>
+  <url>
+    <loc>https://royalinntartus.com/en/syria-travel-guide</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://royalinntartus.com/ar/syria-travel-guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://royalinntartus.com/en/syria-travel-guide"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://royalinntartus.com/tr/syria-travel-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://royalinntartus.com/ar/syria-travel-guide"/>
+  </url>
+  <url>
     <loc>https://royalinntartus.com/tr/syria-travel-guide</loc>
     <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://royalinntartus.com/ar/syria-travel-guide"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://royalinntartus.com/en/syria-travel-guide"/>
     <xhtml:link rel="alternate" hreflang="tr" href="https://royalinntartus.com/tr/syria-travel-guide"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://royalinntartus.com/ar/syria-travel-guide"/>
   </url>
 </urlset>
