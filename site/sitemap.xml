@@ -1050,4 +1050,28 @@
     <xhtml:link rel="alternate" hreflang="tr" href="https://royalinntartus.com/tr/mashta-al-helu"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://royalinntartus.com/ar/mashta-al-helu"/>
   </url>
+  <url>
+    <loc>https://royalinntartus.com/ar/jableh-roman-theatre</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://royalinntartus.com/ar/jableh-roman-theatre"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://royalinntartus.com/en/jableh-roman-theatre"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://royalinntartus.com/tr/jableh-roman-theatre"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://royalinntartus.com/ar/jableh-roman-theatre"/>
+  </url>
+  <url>
+    <loc>https://royalinntartus.com/en/jableh-roman-theatre</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://royalinntartus.com/ar/jableh-roman-theatre"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://royalinntartus.com/en/jableh-roman-theatre"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://royalinntartus.com/tr/jableh-roman-theatre"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://royalinntartus.com/ar/jableh-roman-theatre"/>
+  </url>
+  <url>
+    <loc>https://royalinntartus.com/tr/jableh-roman-theatre</loc>
+    <lastmod>2026-12-14</lastmod>
+    <xhtml:link rel="alternate" hreflang="ar" href="https://royalinntartus.com/ar/jableh-roman-theatre"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://royalinntartus.com/en/jableh-roman-theatre"/>
+    <xhtml:link rel="alternate" hreflang="tr" href="https://royalinntartus.com/tr/jableh-roman-theatre"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://royalinntartus.com/ar/jableh-roman-theatre"/>
+  </url>
 </urlset>
