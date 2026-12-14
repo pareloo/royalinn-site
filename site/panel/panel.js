@@ -250,7 +250,7 @@
   var SRC_AR = { direct: 'دخول مباشر', google: 'Google', bing: 'Bing', yandex: 'Yandex', duckduckgo: 'DuckDuckGo', yahoo: 'Yahoo', chatgpt: 'ChatGPT', perplexity: 'Perplexity',
     gemini: 'Gemini', copilot: 'Copilot', claude: 'Claude', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube', x: 'X', whatsapp: 'WhatsApp',
     telegram: 'Telegram', tripadvisor: 'Tripadvisor', maps: 'خرائط Google', parelo: 'PARELO', internal: 'داخل الموقع', other: 'أخرى' };
-  var LANG_AR = { ar: 'العربية', en: 'الإنجليزية', tr: 'التركية', de: 'الألمانية', xx: 'أخرى' };
+  var LANG_AR = { ar: 'العربية', en: 'الإنجليزية', tr: 'التركية', de: 'الألمانية', fr: 'الفرنسية', xx: 'أخرى' };
   function loadTraffic() {
     api('traffic?days=30').then(function (j) {
       var box = $('#home-traffic'); if (!box || gone(j) || !j.ok) return;

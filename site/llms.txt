@@ -56,3 +56,10 @@ Reservations and digital management: PARELO (https://parelo.net/)
 - [Syrien Urlaub](https://royalinntartus.com/de/syria-travel-guide)
 - [Ausflug nach Latakia](https://royalinntartus.com/de/latakia-day-trip-from-tartus)
 - [Krak des Chevaliers von Tartus](https://royalinntartus.com/de/safita-krak-des-chevaliers-day-trip)
+
+## Français
+- [Royal Inn Tartous](https://royalinntartus.com/fr/) : hôtel sur la Corniche de Tartous, Syrie
+- [Chambres et tarifs](https://royalinntartus.com/fr/rooms)
+- [Voyage en Syrie](https://royalinntartus.com/fr/syria-travel-guide)
+- [Excursion à Lattaquié](https://royalinntartus.com/fr/latakia-day-trip-from-tartus)
+- [Krak des Chevaliers depuis Tartous](https://royalinntartus.com/fr/safita-krak-des-chevaliers-day-trip)
