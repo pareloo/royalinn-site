@@ -735,3 +735,50 @@
     })(els[i]);
   }
 })();
+
+/* Visit counts for the hotel (aggregate only). No cookie, no visitor id, nothing sent to anyone else:
+   one small request to this site's own server per page view and per WhatsApp / phone / form action. */
+(function () {
+  'use strict';
+  if (!navigator.sendBeacon || /^\/panel/.test(location.pathname)) { return; }
+  var MAP = [[/(^|\.)google\./, 'google'], [/(^|\.)bing\.com$/, 'bing'], [/yandex\./, 'yandex'], [/duckduckgo\.com$/, 'duckduckgo'], [/yahoo\./, 'yahoo'],
+    [/chatgpt\.com$|openai\.com$/, 'chatgpt'], [/perplexity\.ai$/, 'perplexity'], [/gemini\.google\.com$/, 'gemini'], [/copilot\.microsoft\.com$/, 'copilot'], [/claude\.ai$/, 'claude'],
+    [/instagram\.com$/, 'instagram'], [/facebook\.com$|fb\.com$|messenger\.com$/, 'facebook'], [/tiktok\.com$/, 'tiktok'], [/youtube\.com$|youtu\.be$/, 'youtube'],
+    [/(^|\.)x\.com$|t\.co$|twitter\.com$/, 'x'], [/whatsapp\.com$|wa\.me$/, 'whatsapp'], [/t\.me$|telegram\./, 'telegram'], [/tripadvisor\./, 'tripadvisor'], [/parelo\.net$/, 'parelo']];
+  var ALLOWED = ['google', 'bing', 'yandex', 'duckduckgo', 'yahoo', 'chatgpt', 'perplexity', 'gemini', 'copilot', 'claude', 'instagram', 'facebook', 'tiktok',
+    'youtube', 'x', 'whatsapp', 'telegram', 'tripadvisor', 'maps', 'parelo'];
+  function landing() {
+    var u = new URLSearchParams(location.search).get('utm_source');
+    if (u) { u = u.toLowerCase(); return ALLOWED.indexOf(u) > -1 ? u : 'other'; }
+    if (!document.referrer) { return 'direct'; }
+    var h; try { h = new URL(document.referrer).hostname.replace(/^www\./, ''); } catch (e) { return 'other'; }
+    if (h === location.hostname.replace(/^www\./, '')) { return 'internal'; }
+    if (/maps\.google\.|google\.[a-z.]+\/maps/.test(document.referrer)) { return 'maps'; }
+    for (var i = 0; i < MAP.length; i++) { if (MAP[i][0].test(h)) { return MAP[i][1]; } }
+    return 'other';
+  }
+  var src = landing();
+  try {
+    var kept = sessionStorage.getItem('ri_src');
+    if ((src === 'internal' || src === 'direct') && kept) { src = kept; } else { sessionStorage.setItem('ri_src', src); }
+  } catch (e) {}
+  var mobile = window.matchMedia && window.matchMedia('(max-width: 760px)').matches;
+  function send(ev) {
+    try { navigator.sendBeacon('/api/ev', new Blob([JSON.stringify({ e: ev, p: location.pathname, s: src, m: mobile ? 1 : 0 })], { type: 'application/json' })); } catch (e) {}
+  }
+  send('pv');
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href]');
+    if (!a) { return; }
+    var h = a.getAttribute('href');
+    if (/^https:\/\/wa\.me\//.test(h)) { send('wa'); } else if (/^tel:/.test(h)) { send('tel'); }
+  }, true);
+  var started = false;
+  document.addEventListener('input', function (e) {
+    if (started || !e.target.closest || !e.target.closest('main form')) { return; }
+    started = true; send('form');
+  }, true);
+  document.addEventListener('submit', function (e) {
+    if (e.target.querySelector && e.target.querySelector('[name=ref]')) { send('status'); }
+  }, true);
+}());

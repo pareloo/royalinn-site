@@ -8,6 +8,7 @@ Public:   GET  /api/health
           GET  /api/availability?in=YYYY-MM-DD&out=YYYY-MM-DD&room=<id>
           GET  /api/quote?in=...&out=...&guests=2[&room=<id>]   prices and availability per room type
           POST /api/booking                    (JSON)
+          POST /api/ev                         {e, p, s, m} anonymous page view / click count (no cookies, no IP stored)
 Panel:    POST /api/admin/login | /api/admin/logout
           GET  /api/admin/me
           GET  /api/admin/bookings?status=new|confirmed|cancelled|all
@@ -312,6 +313,9 @@ def init():
             id INTEGER PRIMARY KEY AUTOINCREMENT, percent INTEGER NOT NULL, title_ar TEXT, title_en TEXT,
             date_from TEXT NOT NULL, date_to TEXT NOT NULL, min_nights INTEGER NOT NULL DEFAULT 1, created TEXT);
         CREATE TABLE IF NOT EXISTS settings(k TEXT PRIMARY KEY, v TEXT);
+        CREATE TABLE IF NOT EXISTS traffic(
+            day TEXT NOT NULL, ev TEXT NOT NULL, page TEXT NOT NULL, lang TEXT NOT NULL, src TEXT NOT NULL, dev TEXT NOT NULL,
+            n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(day, ev, page, lang, src, dev));
         CREATE TABLE IF NOT EXISTS room_info(room TEXT PRIMARY KEY, ar TEXT, en TEXT, tr TEXT, updated TEXT);
         CREATE TABLE IF NOT EXISTS units(
             id INTEGER PRIMARY KEY AUTOINCREMENT, no TEXT NOT NULL UNIQUE, room TEXT NOT NULL, floor TEXT, state TEXT NOT NULL DEFAULT 'clean', note TEXT);
@@ -650,6 +654,42 @@ def inquiry_text(r):
 
 def notify_inquiry(r):
     send_staff(inquiry_text(r), f"طلب جديد من الموقع #{r['id']} - {KINDS.get(r['kind'], '')} - Royal Inn")
+
+
+# ---------------------------------------------------------------- visit counts (aggregate only: no cookie, no IP, no visitor id)
+TRAFFIC_EVENTS = ('pv', 'form', 'wa', 'tel', 'status')
+TRAFFIC_SOURCES = ('direct', 'internal', 'google', 'bing', 'yandex', 'duckduckgo', 'yahoo', 'chatgpt', 'perplexity', 'gemini', 'copilot', 'claude',
+                   'instagram', 'facebook', 'tiktok', 'youtube', 'x', 'whatsapp', 'telegram', 'tripadvisor', 'maps', 'parelo', 'other')
+TRAFFIC_PAGE = re.compile(r'/(ar|en|tr)/[a-z0-9-]{0,60}')
+BOT_UA = re.compile(r'bot|crawl|spider|slurp|preview|headless|lighthouse', re.I)
+
+
+def count_event(d, ua):
+    ev = d.get('e')
+    if ev not in TRAFFIC_EVENTS or BOT_UA.search(ua or ''):
+        return
+    page = str(d.get('p') or '')[:70]
+    m = TRAFFIC_PAGE.fullmatch(page)
+    page, lang = (page, m.group(1)) if m else ('other', 'xx')
+    src = d.get('s') if d.get('s') in TRAFFIC_SOURCES else 'other'
+    dev = 'm' if d.get('m') else 'd'
+    with LOCK, db() as con:
+        con.execute('INSERT INTO traffic(day,ev,page,lang,src,dev,n) VALUES(?,?,?,?,?,?,1) '
+                    'ON CONFLICT(day,ev,page,lang,src,dev) DO UPDATE SET n=n+1', (dt.date.today().isoformat(), ev, page, lang, src, dev))
+
+
+def traffic_report(con, days):
+    since = (dt.date.today() - dt.timedelta(days=days - 1)).isoformat()
+    q = lambda sql: [dict(r) for r in con.execute(sql, (since,)).fetchall()]
+    tot = {r['ev']: r['n'] for r in q('SELECT ev, SUM(n) n FROM traffic WHERE day>=? GROUP BY ev')}
+    return {'ok': True, 'days': days, 'since': since, 'totals': {e: tot.get(e, 0) for e in TRAFFIC_EVENTS},
+            'sources': q("SELECT src, SUM(n) n FROM traffic WHERE day>=? AND ev='pv' AND src<>'internal' GROUP BY src ORDER BY n DESC"),
+            'pages': q("SELECT page, SUM(n) n FROM traffic WHERE day>=? AND ev='pv' GROUP BY page ORDER BY n DESC LIMIT 15"),
+            'langs': q("SELECT lang, SUM(n) n FROM traffic WHERE day>=? AND ev='pv' GROUP BY lang ORDER BY n DESC"),
+            'devices': q("SELECT dev, SUM(n) n FROM traffic WHERE day>=? AND ev='pv' GROUP BY dev"),
+            'daily': q("SELECT day, SUM(n) n FROM traffic WHERE day>=? AND ev='pv' GROUP BY day ORDER BY day"),
+            'bookings': con.execute("SELECT COUNT(*) FROM bookings WHERE substr(created,1,10)>=? AND COALESCE(source,'web')='web'", (since,)).fetchone()[0],
+            'inquiries': con.execute('SELECT COUNT(*) FROM inquiries WHERE substr(created,1,10)>=?', (since,)).fetchone()[0]}
 
 
 # ---------------------------------------------------------------- rate limits (memory only)
@@ -1638,6 +1678,12 @@ class H(BaseHTTPRequestHandler):
             if not self.session():
                 return self.send(401, {'ok': False, 'error': 'auth'})
             with db() as con:
+                if p == '/api/admin/traffic':
+                    try:
+                        days = max(1, min(365, int(q.get('days') or 30)))
+                    except ValueError:
+                        days = 30
+                    return self.send(200, traffic_report(con, days))
                 if p == '/api/admin/bookings':
                     load_agencies(con)
                     st = q.get('status', 'active')
@@ -1815,6 +1861,11 @@ class H(BaseHTTPRequestHandler):
         d = self.body()
         if d is None or not isinstance(d, dict):
             return self.send(400, {'ok': False, 'error': 'body'})
+
+        if p == '/api/ev':
+            if not limited('ev:' + self.ip(), 120, 60):
+                count_event(d, self.headers.get('User-Agent'))
+            return self.send(204, raw=b'')
 
         if p == '/api/booking':
             if d.get('website'):                     # hidden field, filled only by bots
