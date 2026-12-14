@@ -245,6 +245,38 @@
       mini($('#home-tom'), j.tomorrow, 'لا يوجد وصول غداً.');
       mini($('#home-new'), j.newest, 'لا توجد طلبات جديدة.', 'new');
     });
+    loadTraffic();
+  }
+  var SRC_AR = { direct: 'دخول مباشر', google: 'Google', bing: 'Bing', yandex: 'Yandex', duckduckgo: 'DuckDuckGo', yahoo: 'Yahoo', chatgpt: 'ChatGPT', perplexity: 'Perplexity',
+    gemini: 'Gemini', copilot: 'Copilot', claude: 'Claude', instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', youtube: 'YouTube', x: 'X', whatsapp: 'WhatsApp',
+    telegram: 'Telegram', tripadvisor: 'Tripadvisor', maps: 'خرائط Google', parelo: 'PARELO', internal: 'داخل الموقع', other: 'أخرى' };
+  var LANG_AR = { ar: 'العربية', en: 'الإنجليزية', tr: 'التركية', xx: 'أخرى' };
+  function loadTraffic() {
+    api('traffic?days=30').then(function (j) {
+      var box = $('#home-traffic'); if (!box || gone(j) || !j.ok) return;
+      box.textContent = '';
+      var t = j.totals, k = el('div', 'kpis');
+      k.appendChild(kpi(t.pv, 'مشاهدات الصفحات'));
+      k.appendChild(kpi(t.wa, 'ضغطات واتساب'));
+      k.appendChild(kpi(t.tel, 'ضغطات الاتصال'));
+      k.appendChild(kpi(t.form, 'بدء تعبئة النموذج'));
+      k.appendChild(kpi(j.bookings, 'طلبات حجز من الموقع'));
+      k.appendChild(kpi(j.inquiries, 'طلبات المجموعات'));
+      box.appendChild(k);
+      function list(title, rows, name) {
+        var c = el('div'); c.appendChild(el('h3', 'small', title));
+        if (!rows.length) { c.appendChild(el('p', 'muted small', 'لا توجد بيانات بعد.')); return c; }
+        rows.forEach(function (r) { var p = el('p', 'small'); p.appendChild(el('bdi', null, name(r))); p.appendChild(document.createTextNode(': ')); p.appendChild(el('b', null, String(r.n))); c.appendChild(p); });
+        return c;
+      }
+      var cols = el('div', 'cols2');
+      cols.appendChild(list('من أين جاء الزوار', j.sources, function (r) { return SRC_AR[r.src] || r.src; }));
+      cols.appendChild(list('أكثر الصفحات زيارة', j.pages, function (r) { return r.page; }));
+      box.appendChild(cols);
+      var dv = {}; j.devices.forEach(function (r) { dv[r.dev] = r.n; });
+      box.appendChild(el('p', 'muted small', 'اللغة: ' + j.langs.map(function (r) { return (LANG_AR[r.lang] || r.lang) + ' ' + r.n; }).join(' · ') +
+        ' — الجهاز: جوال ' + (dv.m || 0) + ' · حاسوب ' + (dv.d || 0)));
+    });
   }
   $('#home-refresh').addEventListener('click', function () { loadHome(); toast('تم التحديث'); });
 
