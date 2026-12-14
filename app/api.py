@@ -584,7 +584,7 @@ def validate_booking(d):
         errs.append('room')
     if not 1 <= guests <= MAX_PARTY:
         errs.append('guests')
-    lang = 'en' if d.get('lang') in ('en', 'tr', 'de', 'fr') else 'ar'   # Turkish, German and French visitors get English letters and mails
+    lang = 'en' if d.get('lang') in ('en', 'tr', 'de', 'fr', 'it') else 'ar'   # Turkish, German, French and Italian visitors get English letters and mails
     if room in ROOMS and not d.get('combo') and not type_fits(room, guests):
         errs.append('room')            # e.g. a Triple Room for one guest
     combo = None
@@ -634,7 +634,7 @@ def validate_inquiry(d):
         errs.append('rooms')
     if nights is None:
         errs.append('nights')
-    lang = d.get('lang') if d.get('lang') in ('en', 'tr', 'de', 'fr') else 'ar'
+    lang = d.get('lang') if d.get('lang') in ('en', 'tr', 'de', 'fr', 'it') else 'ar'
     return errs, dict(kind=kind, name=name, company=company or None, phone=phone, email=email or None, message=msg or None,
                       date=date.isoformat() if date else None, guests=guests or None, rooms=rooms or None, nights=nights or None, lang=lang)
 
@@ -656,7 +656,8 @@ def inquiry_text(r):
     hello = {'en': 'Hello, this is Royal Inn Tartus regarding your request on our website.',
              'tr': 'Hello, this is Royal Inn Tartus regarding your request on our website.',
              'de': 'Hello, this is Royal Inn Tartus regarding your request on our website.',
-             'fr': 'Hello, this is Royal Inn Tartus regarding your request on our website.'}.get(r['lang'], 'مرحباً، معكم فندق رويال إن طرطوس بخصوص طلبكم على موقعنا.')
+             'fr': 'Hello, this is Royal Inn Tartus regarding your request on our website.',
+             'it': 'Hello, this is Royal Inn Tartus regarding your request on our website.'}.get(r['lang'], 'مرحباً، معكم فندق رويال إن طرطوس بخصوص طلبكم على موقعنا.')
     lines.append('\nالرد على واتساب:\n' + wa_link(r['phone'], hello))
     return '\n'.join(lines)
 
@@ -669,7 +670,7 @@ def notify_inquiry(r):
 TRAFFIC_EVENTS = ('pv', 'form', 'wa', 'tel', 'status')
 TRAFFIC_SOURCES = ('direct', 'internal', 'google', 'bing', 'yandex', 'duckduckgo', 'yahoo', 'chatgpt', 'perplexity', 'gemini', 'copilot', 'claude',
                    'instagram', 'facebook', 'tiktok', 'youtube', 'x', 'whatsapp', 'telegram', 'tripadvisor', 'maps', 'parelo', 'other')
-TRAFFIC_PAGE = re.compile(r'/(ar|en|tr|de|fr)/[a-z0-9-]{0,60}')
+TRAFFIC_PAGE = re.compile(r'/(ar|en|tr|de|fr|it)/[a-z0-9-]{0,60}')
 BOT_UA = re.compile(r'bot|crawl|spider|slurp|preview|headless|lighthouse', re.I)
 
 
